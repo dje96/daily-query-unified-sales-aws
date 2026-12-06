@@ -86,3 +86,4 @@ time.
   already processed. Backfilling it, or changing an existing passthrough, needs a full refresh (above; in Console,
   a one-off schedule with that command).
 - The app depends on the column names above, so don't rename them.
+- Loading historical (replayed) events: follow [SEEDING_LOG.md](SEEDING_LOG.md), and add an entry there for each seed.
