@@ -4,7 +4,7 @@ Builds the tables behind the Content Analytics Snowflake app from the Daily Quer
 
 | | |
 |---|---|
-| Source | `SNOWPLOW_SALES_AWS_PROD1_DB.ATOMIC.EVENTS`, `app_id in ('demo_media_publishing_web', 'demo-media-publishing-web')` (the hyphenated one is the site's earlier app ID, Jan to Oct 2026) |
+| Source | `SNOWPLOW_SALES_AWS_PROD1_DB.ATOMIC.EVENTS`, `app_id in ('demo_media_publishing_web', 'demo-media-publishing-web', 'daily_query_content_app')` (the hyphenated one is the site's earlier app ID, Jan to Oct 2026; `daily_query_content_app` is the Content Analytics app's synthetic traffic, from 2026-12-05) |
 | Output (Console) | `SE_DEMO_DB.DBT_SALES_AWS_DAILY_QUERY_DERIVED`: point the app's `warehouse.snowflake.source` here |
 | Output (local dev) | `SE_DEMO_DB.DEV_DAILY_QUERY_DERIVED` |
 | Packages | `snowplow_unified` 1.0.1, `snowplow_media_player` 1.0.2 (pinned in `package-lock.yml`) |

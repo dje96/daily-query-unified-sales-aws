@@ -1,7 +1,8 @@
 # Daily Query: Content Analytics dbt project (Snowflake)
 #
 # Models the Daily Query demo site (app_ids demo_media_publishing_web and, before
-# June 2026, demo-media-publishing-web) from the Snowplow Sales AWS
+# June 2026, demo-media-publishing-web) and the Content Analytics app's synthetic Daily Query
+# traffic (app_id daily_query_content_app, from 2026-12-05) from the Snowplow Sales AWS
 # pipeline into the tables the Content Analytics Snowflake app reads. Run from Console, they land in
 #   SE_DEMO_DB.DBT_SALES_AWS_DAILY_QUERY_DERIVED.SNOWPLOW_UNIFIED_{VIEWS,SESSIONS,USERS,USER_MAPPING,CONVERSIONS}
 #   SE_DEMO_DB.DBT_SALES_AWS_DAILY_QUERY_DERIVED.SNOWPLOW_MEDIA_PLAYER_{BASE,MEDIA_STATS,PLAYS_BY_PAGEVIEW}
@@ -127,7 +128,7 @@ vars:
     snowplow__database: "{{ env_var('SNOWPLOW_EVENTS_DATABASE', 'SNOWPLOW_SALES_AWS_PROD1_DB') }}"
     snowplow__atomic_schema: "{{ env_var('SNOWPLOW_EVENTS_SCHEMA', 'ATOMIC') }}"
     snowplow__start_date: "{{ env_var('SNOWPLOW_START_DATE', '2026-01-01') }}"
-    snowplow__app_id: ['demo_media_publishing_web', 'demo-media-publishing-web']
+    snowplow__app_id: ['demo_media_publishing_web', 'demo-media-publishing-web', 'daily_query_content_app']
     snowplow__backfill_limit_days: 365
     snowplow__enable_web: true
     snowplow__enable_mobile: false
@@ -145,14 +146,18 @@ vars:
 
     # Views: article metadata (iglu:com.demo.media/article) on every page view.
     # Daily Query's article entity has no tags field; article_tags stays null but the app expects the column.
-    # image_url arrived in article 1-0-1 (optional); article_image_url is null for events without it.
+    # image_url and published_date come from article 1-0-2; publication_id from
+    # iglu:io.snowplow.content_analytics/publication (daily_query_content_app sends both; older events leave them null).
+    # published_date is an ISO string (2026-06-16T00:00:00.000Z, UTC): cast to timestamp_ntz like the other tstamps.
     snowplow__view_passthroughs:
       - {alias: article_id,       sql: "CONTEXTS_COM_DEMO_MEDIA_ARTICLE_1[0]:article_id::varchar"}
       - {alias: article_title,    sql: "CONTEXTS_COM_DEMO_MEDIA_ARTICLE_1[0]:title::varchar"}
       - {alias: article_author,   sql: "CONTEXTS_COM_DEMO_MEDIA_ARTICLE_1[0]:author::varchar"}
       - {alias: article_category, sql: "CONTEXTS_COM_DEMO_MEDIA_ARTICLE_1[0]:category::varchar"}
       - {alias: article_tags,     sql: "CONTEXTS_COM_DEMO_MEDIA_ARTICLE_1[0]:tags"}
-      - {alias: article_image_url, sql: "CONTEXTS_COM_DEMO_MEDIA_ARTICLE_1[0]:image_url::varchar"}
+      - {alias: article_image_url,      sql: "CONTEXTS_COM_DEMO_MEDIA_ARTICLE_1[0]:image_url::varchar"}
+      - {alias: article_published_date, sql: "try_to_timestamp_ntz(CONTEXTS_COM_DEMO_MEDIA_ARTICLE_1[0]:published_date::varchar)"}
+      - {alias: publication_id,         sql: "CONTEXTS_IO_SNOWPLOW_CONTENT_ANALYTICS_PUBLICATION_1[0]:publication_id::varchar"}
 
     # Sessions: reading behaviour, from iglu:com.demo.media/article_interaction and page pings.
     snowplow__session_aggregations:
@@ -189,7 +194,7 @@ vars:
     snowplow__database: "{{ env_var('SNOWPLOW_EVENTS_DATABASE', 'SNOWPLOW_SALES_AWS_PROD1_DB') }}"
     snowplow__atomic_schema: "{{ env_var('SNOWPLOW_EVENTS_SCHEMA', 'ATOMIC') }}"
     snowplow__start_date: "{{ env_var('SNOWPLOW_START_DATE', '2026-01-01') }}"
-    snowplow__app_id: ['demo_media_publishing_web', 'demo-media-publishing-web']
+    snowplow__app_id: ['demo_media_publishing_web', 'demo-media-publishing-web', 'daily_query_content_app']
     snowplow__backfill_limit_days: 365
     snowplow__session_lookback_days: 365
     # Daily Query uses the media plugin (media_player v2 + media_session).
